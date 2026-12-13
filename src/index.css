@@ -726,6 +726,11 @@ h2 {
   gap: 10px;
 }
 
+.trace-divider {
+  height: 1px;
+  background: var(--line);
+}
+
 .trace-item {
   padding: 12px;
   border: 1px solid var(--line);

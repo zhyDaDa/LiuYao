@@ -1,6 +1,6 @@
 import type { CalendarInfo } from "./Calendar";
 import { LiuYaoTime } from "./Calendar";
-import type { RuleActor, RuleTrace, RuleYaoContext } from "./Rules";
+import type { RuleActor, LayeredTrace, RuleTrace, RuleYaoContext } from "./Rules";
 import { evaluateRulePipeline, isTraceTargetingYao } from "./Rules";
 import type { YaoPositionCategory } from "./YaoPositionImages";
 import type {
@@ -265,7 +265,7 @@ export interface YaoSnapshot {
   strength: number;
   strengthLabel: StrengthLabel;
   useSpiritRole: UseSpiritRole;
-  traces: RuleTrace[];
+  traces: LayeredTrace[];
   /**
    * 伏神：本卦与变爻（以本宫论六亲）皆缺失某六亲时，
    * 从本宫首卦（八纯卦）同爻位取出的潜伏六亲。无则为 null。
@@ -568,7 +568,9 @@ export class LiuYaoChart {
       const traces = ruleTraces.filter((trace) =>
         isTraceTargetingYao(trace, yao.position),
       );
-      const strength = traces.reduce((sum, trace) => sum + trace.score, 0);
+      const strength = traces
+        .filter((trace) => trace.layer !== "取象参考")
+        .reduce((sum, trace) => sum + trace.score, 0);
 
       return {
         position: yao.position,

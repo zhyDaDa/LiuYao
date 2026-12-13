@@ -2,7 +2,7 @@ import { Popup } from "antd-mobile";
 import type { YaoSnapshot } from "../models/Gua";
 import type { RuleActor, RuleTrace } from "../models/Rules";
 import { TapButton } from "./TapButton";
-import type { ReactNode } from "react";
+import { Fragment, type ReactNode } from "react";
 
 export function YaoDrawer({
   yao,
@@ -34,19 +34,24 @@ export function YaoDrawer({
           </div>
           <div className="trace-list">
             {yao.traces.map((trace, index) => (
-              <div className="trace-item" key={index}>
-                <strong>
-                  {trace.title}
-                  <em>{trace.score > 0 ? `+${trace.score}` : trace.score}</em>
-                </strong>
-                <p>
-                  {formatRuleActors(trace.source)} →{" "}
-                  {formatRuleActors(trace.target)}
-                  {" · "}
-                  {trace.effect}
-                </p>
-                <p>{trace.reason}</p>
-              </div>
+              <Fragment key={index}>
+                {index > 0 && trace.layer !== yao.traces[index - 1].layer && (
+                  <div className="trace-divider" role="separator" />
+                )}
+                <div className="trace-item">
+                  <strong>
+                    {trace.title}
+                    <em>{trace.score > 0 ? `+${trace.score}` : trace.score}</em>
+                  </strong>
+                  <p>
+                    {formatRuleActors(trace.source)} →{" "}
+                    {formatRuleActors(trace.target)}
+                    {" · "}
+                    {trace.effect}
+                  </p>
+                  <p>{trace.reason}</p>
+                </div>
+              </Fragment>
             ))}
           </div>
           <TapButton block color="primary" onTap={onClose}>

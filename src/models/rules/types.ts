@@ -54,6 +54,14 @@ export interface RuleTrace {
   reason: string;
 }
 
+export const RULE_LAYERS = ["基础旺衰", "旺衰作用", "取象参考"] as const;
+export type RuleLayer = (typeof RULE_LAYERS)[number];
+
+/** 判定层次：基础旺衰先定本爻力量，旺衰作用再据此生克他爻，取象参考不参与旺衰。 */
+export interface LayeredTrace extends RuleTrace {
+  layer: RuleLayer;
+}
+
 export interface RuleYaoContext {
   position: number;
   spirit: SixSpiritName;
@@ -94,6 +102,11 @@ export type RuleEntry<T> = readonly [rule: T, explanation: string];
 export interface RuleEvaluation {
   context: RuleContext;
   traces: RuleTrace[];
+}
+
+export interface LayeredRuleEvaluation {
+  context: RuleContext;
+  traces: LayeredTrace[];
 }
 
 export interface SanHeGroup {

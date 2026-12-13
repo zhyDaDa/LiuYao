@@ -27,11 +27,7 @@ export const contextRules: RuleEntry<ContextRule>[] = [
   ],
 ];
 
-export const movingRuleSet: RuleEntry<Rule>[] = [
-  [
-    movingYaoRule,
-    "动爻作用：明动爻和暗动爻会作为作用方，对其他爻产生生、克、冲、合关系；基础权重按 4，并随动爻自身日月空破力量浮动。",
-  ],
+export const selfMovingRuleSet: RuleEntry<Rule>[] = [
   [
     backInfluenceRule,
     "回头生克冲合：明动爻的变出之爻会回头作用本爻，产生生、克、冲、合关系；变爻力量也参考日月空破。",
@@ -43,6 +39,13 @@ export const movingRuleSet: RuleEntry<Rule>[] = [
   [
     changingLifeStageRule,
     "化长生帝旺墓绝：动爻化出的地支若为本爻五行长生、帝旺、墓、绝，提示动变趋势。",
+  ],
+];
+
+export const interactionRuleSet: RuleEntry<Rule>[] = [
+  [
+    movingYaoRule,
+    "动爻作用：明动爻和暗动爻会作为作用方，对其他爻产生生、克、冲、合关系；基础权重按 4，并随动爻自身日月空破力量浮动。",
   ],
 ];
 
