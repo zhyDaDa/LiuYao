@@ -2,6 +2,8 @@ import type { CalendarInfo } from "./Calendar";
 import { LiuYaoTime } from "./Calendar";
 import type { RuleActor, LayeredTrace, RuleTrace, RuleYaoContext } from "./Rules";
 import { evaluateRulePipeline, isTraceTargetingYao } from "./Rules";
+import type { ScoreConfig } from "./ScoreConfig";
+import { DEFAULT_SCORE_CONFIG } from "./ScoreConfig";
 import type { YaoPositionCategory } from "./YaoPositionImages";
 import type {
   BranchName,
@@ -493,6 +495,7 @@ export class LiuYaoChart {
   toSnapshot(
     useYaoPosition: number | null = null,
     yaoPositionCategory?: YaoPositionCategory,
+    scoreConfig: ScoreConfig = DEFAULT_SCORE_CONFIG,
   ): ChartSnapshot {
     const originalTrigrams = this.getTrigrams(this.yaos);
     const changedYaos = this.yaos.map((yao) => yao.changed());
@@ -539,6 +542,7 @@ export class LiuYaoChart {
     });
     const ruleEvaluation = evaluateRulePipeline({
       calendar,
+      scoreConfig,
       palace: world.palace,
       palaceElement: world.palaceElement,
       changedPalace: changedWorld.palace,
@@ -605,7 +609,12 @@ export class LiuYaoChart {
         changedDayEffect: compareYaoForSKCH(dayBranch, changedBranch),
         changedIsVoid: calendar.voidBranches.includes(changedBranch),
         strength,
-        strengthLabel: strength >= 2 ? "旺" : strength <= -2 ? "衰" : "平",
+        strengthLabel:
+          strength >= scoreConfig.strengthThreshold
+            ? "旺"
+            : strength <= -scoreConfig.strengthThreshold
+              ? "衰"
+              : "平",
         useSpiritRole: "",
         traces,
         hiddenSpirit: hiddenSpirits.get(yao.position) ?? null,
@@ -747,9 +756,9 @@ export class LiuYaoChart {
     throw new Error(`TODO: 此功能尚待开发 ///-_-💧, 你的输入是:${text}`);
   }
 
-  toPromptContext(): string {
-    const snapshot = this.toSnapshot();
+  }
 
+export function getPromptContext(snapshot: ChartSnapshot): string {
     const worldYao = snapshot.yaos.find((yao) => yao.role === "世");
     const respondYao = snapshot.yaos.find((yao) => yao.role === "应");
 
@@ -813,7 +822,6 @@ export class LiuYaoChart {
       "3. 不要输出任何与推断无关的内容，不要解释性废话、不要建议、不要参考性描述、不要对占事类别作假设、不要免责声明；" +
       "4. 基于上述排盘事实进行推理，逻辑链必须清晰、每一步都给出明确依据。"
     );
-  }
 }
 
 function getRelative(

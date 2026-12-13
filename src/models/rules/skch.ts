@@ -1,6 +1,5 @@
 import type { SKCHEffect } from "../../types/basicTerms";
 import { compareYaoForSKCH } from "../../utils/SKCH";
-import { FOUNDATION_SCORE } from "./constants";
 import { getDefaultSourceScore, isYaoStrongForDayClash } from "./scoring";
 import type {
   CreateSKCHTraceOptions,
@@ -13,7 +12,7 @@ export function createSKCHTrace(
   source: SKCHSource,
   sourceActor: RuleActor,
   targetActor: RuleActor,
-  options: CreateSKCHTraceOptions = {},
+  options: CreateSKCHTraceOptions,
 ): RuleTrace | null {
   if (!sourceActor.be_pair || !targetActor.be_pair) return null;
 
@@ -44,14 +43,14 @@ export function createSKCHTrace(
 function getSKCHTitle(
   source: SKCHSource,
   skch: Exclude<SKCHEffect, "无">,
-  options: CreateSKCHTraceOptions = {},
+  options: CreateSKCHTraceOptions,
 ): string {
   if (source === "月建" && skch === "冲") return "临月破";
   if (source === "月建" && skch === "生") return "临月建";
   if (source === "日辰" && skch === "冲") {
     if (
       options.targetYao &&
-      options.context?.voidBranches.includes(options.targetYao.branch)
+      options.context.voidBranches.includes(options.targetYao.branch)
     ) {
       return "日辰冲空";
     }
@@ -76,7 +75,7 @@ function getSKCHReason(
   targetActor: RuleActor,
   sourceBE: string,
   targetBE: string,
-  options: CreateSKCHTraceOptions = {},
+  options: CreateSKCHTraceOptions,
 ): string {
   if (source === "月建" && skch === "冲") {
     return `${targetActor.label}[${targetBE}]被${sourceActor.label}[${sourceBE}]冲破`;
@@ -84,7 +83,7 @@ function getSKCHReason(
   if (source === "日辰" && skch === "冲") {
     if (
       options.targetYao &&
-      options.context?.voidBranches.includes(options.targetYao.branch)
+      options.context.voidBranches.includes(options.targetYao.branch)
     ) {
       return `${targetActor.label}[${targetBE}]逢旬空，被${sourceActor.label}[${sourceBE}]冲起，按冲空则实`;
     }
@@ -108,24 +107,34 @@ function getSKCHReason(
 function getSKCHScore(
   source: SKCHSource,
   skch: Exclude<SKCHEffect, "无">,
-  options: CreateSKCHTraceOptions = {},
+  options: CreateSKCHTraceOptions,
 ): number {
-  const base = options.scoreBase ?? getDefaultSourceScore(source);
+  const config = options.context.scoreConfig;
+  const base = options.scoreBase ?? getDefaultSourceScore(source, config);
 
   if (source === "日辰" && skch === "冲") {
     if (
       options.targetYao &&
-      options.context?.voidBranches.includes(options.targetYao.branch)
+      options.context.voidBranches.includes(options.targetYao.branch)
     ) {
-      return FOUNDATION_SCORE;
+      return config.voidFilledScore;
     }
     return options.targetYao &&
       isYaoStrongForDayClash(options.targetYao, options.context)
-      ? Math.max(2, Math.round(base * 0.75))
+      ? Math.max(
+          config.dayClashScoreFloor,
+          Math.round(base * config.strongDayClashRatio),
+        )
       : -base;
   }
 
   if (skch === "克" || skch === "冲") return -base;
-  if (skch === "合") return Math.max(1, Math.round(base * 0.75));
+  if (skch === "合") {
+    if (source === "月建" || source === "日辰") return config.supportScore;
+    return Math.max(
+      config.harmonyScoreFloor,
+      Math.round(base * config.harmonyRatio),
+    );
+  }
   return base;
 }

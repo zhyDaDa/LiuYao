@@ -11,6 +11,7 @@ import {
 } from "antd-mobile";
 import { TapButton } from "../components/TapButton";
 import { LiuYaoChart, type ChartSnapshot } from "../models/Gua";
+import type { ScoreConfig } from "../models/ScoreConfig";
 import { Flex, Button as AntdButton, Typography, Space } from "antd";
 
 const handleExport = (archive: ChartSnapshot) => {
@@ -47,6 +48,7 @@ const handleExport = (archive: ChartSnapshot) => {
 
 export function ArchivePage({
   archive,
+  scoreConfig,
   onPreview,
   onLoad,
   onEdit,
@@ -54,6 +56,7 @@ export function ArchivePage({
   onSave,
 }: {
   archive: ChartSnapshot[];
+  scoreConfig: ScoreConfig;
   onPreview: (item: ChartSnapshot) => void;
   onLoad: (item: ChartSnapshot) => void;
   onEdit: (item: ChartSnapshot) => void;
@@ -66,12 +69,12 @@ export function ArchivePage({
       if (values.archiveCode) {
         const importedSnapshort = LiuYaoChart.importFromCode(
           values.archiveCode,
-        ).toSnapshot();
+        ).toSnapshot(null, undefined, scoreConfig);
         onSave(importedSnapshort);
       } else if (values.aiText) {
         const importedSnapshort = LiuYaoChart.importFromText(
           values.aiText,
-        ).toSnapshot();
+        ).toSnapshot(null, undefined, scoreConfig);
         onSave(importedSnapshort);
       } else {
         throw new Error("请输入内容");

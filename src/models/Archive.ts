@@ -1,5 +1,6 @@
 import type { ChartSnapshot } from "./Gua";
 import { LiuYaoChart, Yao, MAX_QUESTION_LENGTH } from "./Gua";
+import type { ScoreConfig } from "./ScoreConfig";
 
 const ARCHIVE_KEY = "liuyao.archive.v1";
 
@@ -64,6 +65,7 @@ export function snapshotToArchiveDraft(
 export function applyArchiveDraft(
   snapshot: ChartSnapshot,
   draft: ArchiveEditDraft,
+  scoreConfig: ScoreConfig,
 ): ChartSnapshot {
   const chart = new LiuYaoChart(
     draft.yaos.map((value, position) => archiveYaoValueToYao(value, position)),
@@ -77,6 +79,7 @@ export function applyArchiveDraft(
     ...chart.toSnapshot(
       snapshot.useYaoPosition ?? null,
       snapshot.yaoPositionCategory,
+      scoreConfig,
     ),
   };
 }

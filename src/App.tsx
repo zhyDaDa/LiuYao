@@ -10,12 +10,18 @@ import { readArchive, writeArchive } from "./models/Archive";
 import { readAiConfig, writeAiConfig, type AiConfig } from "./models/AiConfig";
 import type { ChartSnapshot, YaoSnapshot } from "./models/Gua";
 import { LiuYaoChart, Yao, clampQuestionLength } from "./models/Gua";
+import {
+  readScoreConfig,
+  writeScoreConfig,
+  type ScoreConfig,
+} from "./models/ScoreConfig";
 import type { YaoPositionCategory } from "./models/YaoPositionImages";
 import { DEFAULT_YAO_POSITION_CATEGORY } from "./models/YaoPositionImages";
 import { ArchivePage } from "./pages/ArchivePage";
 import { DivinePage } from "./pages/DivinePage";
 import { HomePage } from "./pages/HomePage";
 import { TablesPage } from "./pages/ReferencePage";
+import { SettingsPage } from "./pages/SettingsPage";
 import type { CastInfo, CastSubmitPayload } from "./types/cast";
 import type { PageKey } from "./types/navigation";
 import { AppTourProvider } from "./tour/tourProvider";
@@ -28,6 +34,8 @@ function App() {
   const [chart, setChart] = useState<LiuYaoChart | null>(null);
   const [archive, setArchive] = useState<ChartSnapshot[]>(readArchive);
   const [aiConfig, setAiConfig] = useState<AiConfig | null>(readAiConfig);
+  const [scoreConfig, setScoreConfig] =
+    useState<ScoreConfig>(readScoreConfig);
   const [selectedYao, setSelectedYao] = useState<YaoSnapshot | null>(null);
   const [simpleInfo, setSimpleInfo] = useState<SimpleInfo>(null);
   const [archivePreview, setArchivePreview] = useState<ChartSnapshot | null>(
@@ -43,8 +51,10 @@ function App() {
 
   const snapshot = useMemo(
     () =>
-      chart ? chart.toSnapshot(useYaoPosition, yaoPositionCategory) : null,
-    [chart, useYaoPosition, yaoPositionCategory],
+      chart
+        ? chart.toSnapshot(useYaoPosition, yaoPositionCategory, scoreConfig)
+        : null,
+    [chart, useYaoPosition, yaoPositionCategory, scoreConfig],
   );
 
   function openCastPopup() {
@@ -115,6 +125,7 @@ function App() {
     const nextSnapshot = nextChart.toSnapshot(
       useYaoPosition,
       yaoPositionCategory,
+      scoreConfig,
     );
     const nextArchive = archive.map((item) =>
       item.id === nextSnapshot.id ? nextSnapshot : item,
@@ -142,6 +153,7 @@ function App() {
     const nextSnapshot = nextChart.toSnapshot(
       useYaoPosition,
       yaoPositionCategory,
+      scoreConfig,
     );
     const nextArchive = archive.map((item) =>
       item.id === nextSnapshot.id ? nextSnapshot : item,
@@ -168,6 +180,11 @@ function App() {
   function updateAiConfig(config: AiConfig) {
     setAiConfig(config);
     writeAiConfig(config);
+  }
+
+  function updateScoreConfig(config: ScoreConfig) {
+    setScoreConfig(config);
+    writeScoreConfig(config);
   }
 
   function updateArchive(item: ChartSnapshot) {
@@ -230,6 +247,7 @@ function App() {
           {activeKey === "archive" && (
             <ArchivePage
               archive={archive}
+              scoreConfig={scoreConfig}
               onPreview={setArchivePreview}
               onLoad={loadArchive}
               onEdit={setArchiveEdit}
@@ -238,6 +256,14 @@ function App() {
             />
           )}
           {activeKey === "tables" && <TablesPage />}
+          {activeKey === "settings" && (
+            <SettingsPage
+              aiConfig={aiConfig}
+              onAiConfigChange={updateAiConfig}
+              scoreConfig={scoreConfig}
+              onScoreConfigChange={updateScoreConfig}
+            />
+          )}
         </main>
 
         <BottomNav activeKey={activeKey} onChange={setActiveKey} />
@@ -256,6 +282,7 @@ function App() {
         />
         <ArchiveEditModal
           item={archiveEdit}
+          scoreConfig={scoreConfig}
           onClose={() => setArchiveEdit(null)}
           onSave={updateArchive}
         />

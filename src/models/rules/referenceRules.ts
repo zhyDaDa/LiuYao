@@ -104,7 +104,7 @@ function starSpiritReferenceRule(context: RuleContext): RuleTrace[] {
         source: actor,
         target: actor,
         effect: "参考",
-        score: matchedStars.length,
+        score: 0,
         reason: `${actor.label}[${actor.be_pair}]临${matchedStars.join("、")}；星煞不能独操祸福，用神旺者见之愈吉，用神失陷则虽有如无`,
       },
     ];

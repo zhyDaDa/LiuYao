@@ -41,7 +41,11 @@ export function YaoDrawer({
                 <div className="trace-item">
                   <strong>
                     {trace.title}
-                    <em>{trace.score > 0 ? `+${trace.score}` : trace.score}</em>
+                    {trace.layer !== "取象参考" && (
+                      <em>
+                        {trace.score > 0 ? `+${trace.score}` : trace.score}
+                      </em>
+                    )}
                   </strong>
                   <p>
                     {formatRuleActors(trace.source)} →{" "}

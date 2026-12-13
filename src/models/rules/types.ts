@@ -1,4 +1,5 @@
 import type { CalendarInfo } from "../Calendar";
+import type { ScoreConfig } from "../ScoreConfig";
 import type { YaoPositionCategory } from "../YaoPositionImages";
 import type {
   BranchName,
@@ -77,6 +78,7 @@ export interface RuleYaoContext {
 
 export interface RuleContext {
   calendar: CalendarInfo;
+  scoreConfig: ScoreConfig;
   palace: TrigramName;
   palaceElement: ElementName;
   changedPalace: TrigramName;
@@ -126,7 +128,7 @@ export interface SanHeParticipant {
 export type SKCHSource = "月建" | "日辰" | "动爻" | "回头";
 
 export interface CreateSKCHTraceOptions {
-  context?: RuleContext;
+  context: RuleContext;
   targetYao?: RuleYaoContext;
   scoreBase?: number;
 }

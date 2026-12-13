@@ -1,4 +1,3 @@
-import { LIFE_STAGE_SCORES, FOUNDATION_SCORE } from "./constants";
 import { createActor } from "./actors";
 import { createSKCHTrace } from "./skch";
 import { getLifeStage, getLifeStageReason } from "./scoring";
@@ -46,7 +45,7 @@ function monthInfluenceRule(context: RuleContext): RuleTrace[] {
       position: yao.position,
       branch: yao.branch,
     });
-    const trace = createSKCHTrace("月建", source, target);
+    const trace = createSKCHTrace("月建", source, target, { context });
     return trace ? [trace] : [];
   });
 }
@@ -80,7 +79,7 @@ function dayMonthValueRule(context: RuleContext): RuleTrace[] {
         source: createActor("month", { branch: context.month.branch }),
         target,
         effect: "值月",
-        score: FOUNDATION_SCORE,
+        score: context.scoreConfig.foundationScore,
         reason: `${target.label}[${target.be_pair}]值月建，旺相当权；若发动或作元忌，用力更重`,
       });
     } else if (
@@ -92,7 +91,7 @@ function dayMonthValueRule(context: RuleContext): RuleTrace[] {
         source: createActor("month", { branch: context.month.branch }),
         target,
         effect: "比扶",
-        score: FOUNDATION_SCORE - 2,
+        score: context.scoreConfig.supportScore,
         reason: `${target.label}[${target.be_pair}]与月建同类，得月令比扶`,
       });
     }
@@ -103,7 +102,7 @@ function dayMonthValueRule(context: RuleContext): RuleTrace[] {
         source: createActor("day", { branch: context.day.branch }),
         target,
         effect: "值日",
-        score: FOUNDATION_SCORE,
+        score: context.scoreConfig.foundationScore,
         reason: `${target.label}[${target.be_pair}]值日辰，四时俱旺；逢月破、动克仍须合看众力`,
       });
     } else if (
@@ -115,7 +114,7 @@ function dayMonthValueRule(context: RuleContext): RuleTrace[] {
         source: createActor("day", { branch: context.day.branch }),
         target,
         effect: "比扶",
-        score: FOUNDATION_SCORE - 2,
+        score: context.scoreConfig.supportScore,
         reason: `${target.label}[${target.be_pair}]与日辰同类，得日辰比扶`,
       });
     }
@@ -142,7 +141,7 @@ function lifeStageRule(context: RuleContext): RuleTrace[] {
         source,
         target,
         effect: stage,
-        score: LIFE_STAGE_SCORES[stage],
+        score: context.scoreConfig.lifeStageScores[stage],
         reason: `${target.label}[${target.be_pair}]之${yao.element}临${source.label}[${source.be_pair}]为${stage}；${getLifeStageReason(stage)}`,
       },
     ];
@@ -165,7 +164,9 @@ function voidBranchRule(context: RuleContext): RuleResult {
         source,
         target,
         effect: isVoidFilled ? "冲实" : "空亡",
-        score: isVoidFilled ? FOUNDATION_SCORE : -FOUNDATION_SCORE,
+        score: isVoidFilled
+          ? context.scoreConfig.voidFilledScore
+          : context.scoreConfig.voidScore,
         reason: isVoidFilled
           ? `${target.label}[${target.be_pair}]逢旬空，又被日辰[${new BE_pair(context.day.branch)}]冲起，按冲空则实提示`
           : `${target.label}[${target.be_pair}]逢旬空，主虚、未实、待填；旺空动空仍须待出空或填实`,
@@ -192,7 +193,7 @@ function breakHarmonyRule(context: RuleContext): RuleTrace[] {
         source,
         target,
         effect: "冲开",
-        score: 2,
+        score: context.scoreConfig.harmonyClashScore,
         reason: `${target.label}[${target.be_pair}]先与月建[${new BE_pair(context.month.branch)}]作合，又遇日辰[${new BE_pair(context.day.branch)}]冲开；吉神合住不喜冲，凶神合住反喜冲，须随用神判断`,
       },
     ];

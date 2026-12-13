@@ -1,7 +1,6 @@
 import { YAO_NAMES } from "../../types/basicTerms";
 import { isBranchClash } from "../../utils/SKCH";
 import { createActor } from "./actors";
-import { LIFE_STAGE_SCORES } from "./constants";
 import {
   getActiveYaoScore,
   getChangedYaoScore,
@@ -187,7 +186,7 @@ function changingLifeStageRule(context: RuleContext): RuleTrace[] {
         source,
         target,
         effect: stage,
-        score: LIFE_STAGE_SCORES[stage],
+        score: context.scoreConfig.lifeStageScores[stage],
         reason: `${target.label}[${target.be_pair}]发动化出${source.label}[${source.be_pair}]，为本爻${yao.element}之${stage}；${getLifeStageReason(stage)}`,
       },
     ];

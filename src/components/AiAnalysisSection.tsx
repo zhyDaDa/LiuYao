@@ -2,7 +2,7 @@ import { Flex, Typography, Spin } from "antd";
 import { Dialog, Toast } from "antd-mobile";
 import { useMemo, useState, useCallback } from "react";
 import { flushSync } from "react-dom";
-import { LiuYaoChart } from "../models/Gua";
+import { getPromptContext } from "../models/Gua";
 import type { ChartSnapshot } from "../models/Gua";
 import { isAiConfigValid, type AiConfig } from "../models/AiConfig";
 import { streamAnalysis, type ChatMessage } from "../utils/deepseek";
@@ -30,10 +30,7 @@ export function AiAnalysisSection({
   const [reasoning, setReasoning] = useState("");
   const [hasResult, setHasResult] = useState(false);
 
-  const promptContext = useMemo(() => {
-    const chart = LiuYaoChart.fromSnapshot(snapshot);
-    return chart.toPromptContext();
-  }, [snapshot]);
+  const promptContext = useMemo(() => getPromptContext(snapshot), [snapshot]);
 
   const configured = isAiConfigValid(aiConfig);
 

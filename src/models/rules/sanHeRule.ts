@@ -3,7 +3,7 @@ import { BE_pair } from "../../utils/branch2Element";
 import type { BranchName } from "../../types/basicTerms";
 import { YAO_NAMES } from "../../types/basicTerms";
 import { createActor } from "./actors";
-import { SAN_HE_GROUPS, SAN_HE_SCORE } from "./constants";
+import { SAN_HE_GROUPS } from "./constants";
 import { isElementControlling, isElementProsperousByMonth } from "./scoring";
 import type {
   Rule,
@@ -48,8 +48,9 @@ function sanHeRule(context: RuleContext): RuleTrace[] {
         target: targetActors.length > 0 ? targetActors : actors,
         effect: "三合局",
         score:
-          SAN_HE_SCORE +
-          selected.filter((participant) => !participant.isYaoRelated).length,
+          context.scoreConfig.sanHeScore +
+          selected.filter((participant) => !participant.isYaoRelated).length *
+            context.scoreConfig.sanHeExternalBonus,
         reason: `${group.branches.join("、")}三支齐备，合成${group.element}局，主多方聚合、合伙促成或长期成势；日月入局则局旺，局生克谁须结合用神、世应再断`,
       },
     ];

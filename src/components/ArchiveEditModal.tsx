@@ -8,16 +8,19 @@ import {
   type ArchiveYaoValue,
 } from "../models/Archive";
 import type { ChartSnapshot } from "../models/Gua";
+import type { ScoreConfig } from "../models/ScoreConfig";
 import { MAX_QUESTION_LENGTH } from "../models/Gua";
 import styles from "./ArchiveEditModal.module.css";
 import { YAO_NAMES } from "../types/basicTerms";
 
 export function ArchiveEditModal({
   item,
+  scoreConfig,
   onClose,
   onSave,
 }: {
   item: ChartSnapshot | null;
+  scoreConfig: ScoreConfig;
   onClose: () => void;
   onSave: (item: ChartSnapshot) => void;
 }) {
@@ -46,7 +49,7 @@ export function ArchiveEditModal({
 
   function saveDraft() {
     if (!item || !draft) return;
-    onSave(applyArchiveDraft(item, draft));
+    onSave(applyArchiveDraft(item, draft, scoreConfig));
   }
 
   return (

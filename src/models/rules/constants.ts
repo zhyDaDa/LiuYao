@@ -1,13 +1,5 @@
-import type {
-  BranchName,
-  LifeStageName,
-  StemName,
-} from "../../types/basicTerms";
+import type { BranchName, StemName } from "../../types/basicTerms";
 import type { SanHeGroup } from "./types";
-
-export const FOUNDATION_SCORE = 8;
-export const MOVING_SCORE = 4;
-export const SAN_HE_SCORE = 5;
 
 export const SAN_HE_GROUPS: readonly SanHeGroup[] = [
   { branches: ["亥", "卯", "未"], element: "木" },
@@ -29,13 +21,6 @@ export const PROGRESSIVE_BRANCH_PAIRS: readonly (readonly [
   ["未", "戌"],
   ["戌", "丑"],
 ];
-
-export const LIFE_STAGE_SCORES: Record<LifeStageName, number> = {
-  长生: 3,
-  帝旺: 4,
-  墓: -3,
-  绝: -4,
-};
 
 export const NOBLE_BRANCHES_BY_STEM: Record<StemName, readonly BranchName[]> = {
   甲: ["丑", "未"],

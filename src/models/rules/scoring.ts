@@ -9,20 +9,21 @@ import {
   FIVE_ELEMENT_GENERATES,
   LIFE_STAGE_BRANCHES,
 } from "../../types/basicTerms";
+import type { ScoreConfig } from "../ScoreConfig";
 import { compareYaoForSKCH } from "../../utils/SKCH";
 import {
-  FOUNDATION_SCORE,
   HORSE_BRANCH_GROUPS,
-  LIFE_STAGE_SCORES,
-  MOVING_SCORE,
   PROGRESSIVE_BRANCH_PAIRS,
   TIAN_XI_BY_SEASON,
 } from "./constants";
 import type { RuleContext, RuleYaoContext, SKCHSource } from "./types";
 
-export function getDefaultSourceScore(source: SKCHSource): number {
-  if (source === "月建" || source === "日辰") return FOUNDATION_SCORE;
-  return MOVING_SCORE;
+export function getDefaultSourceScore(
+  source: SKCHSource,
+  config: ScoreConfig,
+): number {
+  if (source === "月建" || source === "日辰") return config.foundationScore;
+  return config.movingScore;
 }
 
 export function isYaoStrongForDayClash(
@@ -39,9 +40,15 @@ export function getActiveYaoScore(
   yao: Pick<RuleYaoContext, "branch" | "element" | "isMoving" | "isDarkMoving">,
   context: RuleContext,
 ): number {
+  const config = context.scoreConfig;
   const foundation = getYaoFoundationScore(yao, context);
-  const adjusted = MOVING_SCORE + Math.round(foundation / 4);
-  return Math.max(1, Math.min(FOUNDATION_SCORE, adjusted));
+  const adjusted =
+    config.movingScore +
+    Math.round(foundation / config.activeFoundationDivisor);
+  return Math.max(
+    config.activeScoreFloor,
+    Math.min(config.foundationScore, adjusted),
+  );
 }
 
 export function getChangedYaoScore(
@@ -63,24 +70,27 @@ export function getYaoFoundationScore(
   yao: Pick<RuleYaoContext, "branch" | "element">,
   context: RuleContext,
 ): number {
+  const config = context.scoreConfig;
   let score = 0;
 
   score += getBranchFoundationScore(
     context.month.branch,
     context.month.element,
     yao,
+    config,
   );
   score += getBranchFoundationScore(
     context.day.branch,
     context.day.element,
     yao,
+    config,
   );
 
   const dayStage = getLifeStage(yao.element, context.day.branch);
-  if (dayStage) score += LIFE_STAGE_SCORES[dayStage];
+  if (dayStage) score += config.lifeStageScores[dayStage];
 
   if (context.voidBranches.includes(yao.branch)) {
-    score -= FOUNDATION_SCORE;
+    score += config.voidScore;
   }
 
   return score;
@@ -90,14 +100,15 @@ export function getBranchFoundationScore(
   sourceBranch: BranchName,
   sourceElement: ElementName,
   yao: Pick<RuleYaoContext, "branch" | "element">,
+  config: ScoreConfig,
 ): number {
   const skch = compareYaoForSKCH(sourceBranch, yao.branch);
 
-  if (sourceBranch === yao.branch) return FOUNDATION_SCORE;
-  if (sourceElement === yao.element) return FOUNDATION_SCORE - 2;
-  if (skch === "生") return FOUNDATION_SCORE;
-  if (skch === "合") return FOUNDATION_SCORE - 2;
-  if (skch === "克" || skch === "冲") return -FOUNDATION_SCORE;
+  if (sourceBranch === yao.branch) return config.foundationScore;
+  if (sourceElement === yao.element) return config.supportScore;
+  if (skch === "生") return config.foundationScore;
+  if (skch === "合") return config.supportScore;
+  if (skch === "克" || skch === "冲") return -config.foundationScore;
 
   return 0;
 }
