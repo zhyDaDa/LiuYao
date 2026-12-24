@@ -2,6 +2,11 @@ import { useState } from "react";
 import { Picker } from "antd-mobile";
 import type { TrigramName } from "../types/basicTerms";
 import { GUA_NAMES, getGuaSpecialType } from "../models/Gua";
+import {
+  HexagramModel,
+  type HexagramDetailProps,
+} from "../models/ZhouYiDict";
+import { HexagramDrawer } from "./HexagramDrawer";
 
 interface TrigramMeta {
   name: TrigramName;
@@ -35,11 +40,16 @@ function findTrigram(name: TrigramName): TrigramMeta {
 export function GuaDict() {
   const [upper, setUpper] = useState<TrigramName>("乾");
   const [lower, setLower] = useState<TrigramName>("乾");
+  const [detail, setDetail] = useState<HexagramDetailProps | null>(null);
 
   const upperMeta = findTrigram(upper);
   const lowerMeta = findTrigram(lower);
   const guaName = GUA_NAMES[upper + lower] ?? `${upper}上${lower}下`;
   const special = getGuaSpecialType(guaName);
+
+  const openDetail = () => {
+    setDetail(HexagramModel.fromFullName(guaName).toDetailProps());
+  };
 
   return (
     <section className="gua-dict-card">
@@ -62,7 +72,7 @@ export function GuaDict() {
             onChange={setLower}
           />
         </div>
-        <div className="gua-dict-result">
+        <button type="button" className="gua-dict-result" onClick={openDetail}>
           <div className="gua-dict-hexagram">
             <TrigramLines lines={upperMeta.lines} />
             <TrigramLines lines={lowerMeta.lines} />
@@ -71,8 +81,10 @@ export function GuaDict() {
             <strong>{guaName}</strong>
             {special && <span className="gua-dict-tag">{special}</span>}
           </div>
-        </div>
+          <span className="gua-dict-detail">点击查看详情</span>
+        </button>
       </div>
+      <HexagramDrawer detail={detail} onClose={() => setDetail(null)} />
     </section>
   );
 }

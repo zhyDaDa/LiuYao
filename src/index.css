@@ -311,7 +311,7 @@ h2 {
 }
 
 .calendar-band div,
-.gua-summary div {
+.gua-summary-item {
   min-width: 0;
   border: 1px solid var(--line);
   border-radius: 8px;
@@ -327,7 +327,7 @@ h2 {
 }
 
 .calendar-band span,
-.gua-summary span {
+.gua-summary-item span {
   display: block;
   color: var(--muted);
   font-size: 12px;
@@ -335,7 +335,7 @@ h2 {
 }
 
 .calendar-band strong,
-.gua-summary strong {
+.gua-summary-item strong {
   display: block;
   color: var(--ink);
   font-size: 18px;
@@ -344,31 +344,41 @@ h2 {
 
 .gua-summary {
   grid-template-columns: repeat(2, minmax(0, 1fr));
-
   position: relative;
   width: 100%;
-  min-height: 46px;
-  padding: 0;
-  border: 0;
-  color: var(--text);
+}
 
-  background: transparent;
+.gua-summary-item {
+  padding: 12px;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
   cursor: pointer;
   touch-action: manipulation;
   user-select: none;
   -webkit-user-select: none;
 }
 
-.gua-summary div {
-  padding: 12px;
+.gua-summary-item:active {
+  border-color: var(--ink);
 }
 
-.gua-summary em {
+.gua-summary-item em {
   display: block;
   margin-top: 5px;
   color: var(--muted);
   font-size: 12px;
   font-style: normal;
+}
+
+.info-divider {
+  height: 1px;
+  margin: 12px 0;
+  background: var(--line);
+}
+
+.info-text .hexagram-entry {
+  margin: 10px 0;
 }
 
 .notepad-wrapper {
@@ -703,7 +713,8 @@ h2 {
 }
 
 .rule-drawer,
-.info-drawer {
+.info-drawer,
+.hexagram-drawer {
   width: min(86vw, 390px);
   height: 100svh;
   max-height: 100svh;
@@ -714,7 +725,8 @@ h2 {
 }
 
 .rule-drawer::-webkit-scrollbar,
-.info-drawer::-webkit-scrollbar {
+.info-drawer::-webkit-scrollbar,
+.hexagram-drawer::-webkit-scrollbar {
   display: none;
 }
 
@@ -774,6 +786,20 @@ h2 {
   margin-top: 6px;
   color: var(--muted);
   line-height: 1.55;
+}
+
+.hexagram-entry {
+  line-height: 1.6;
+}
+
+.hexagram-entry strong {
+  margin-right: 6px;
+  color: var(--ink);
+}
+
+.hexagram-entry p {
+  margin-top: 4px;
+  color: var(--muted);
 }
 
 .archive-list {
@@ -1283,6 +1309,11 @@ h2 {
   border: 1px solid var(--line);
   border-radius: 8px;
   background: var(--surface-soft);
+  cursor: pointer;
+}
+
+.gua-dict-result:active {
+  border-color: var(--ink);
 }
 
 .gua-dict-hexagram {
@@ -1302,6 +1333,11 @@ h2 {
   font-size: 22px;
   font-weight: 700;
   letter-spacing: 2px;
+}
+
+.gua-dict-detail {
+  color: var(--muted);
+  font-size: 12px;
 }
 
 .gua-dict-tag {

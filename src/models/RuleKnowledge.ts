@@ -1,3 +1,5 @@
+import type { GuaSpecialType } from "../types/basicTerms";
+
 export type RuleKnowledgeCategory =
   | "起卦装卦"
   | "用神体系"
@@ -509,6 +511,16 @@ export const specialGuaChangeKnowledges: Record<string, string> = {
 
 [乾按] 遇归魂、游魂之卦，占断出行、行人至关紧要，然决断亦须慎审，以看用神为主，不可妄断。`,
 } as const satisfies Readonly<Record<string, string>>;
+
+export const guaSpecialTypeKnowledges: Record<
+  Exclude<GuaSpecialType, "">,
+  string
+> = {
+  六合: "六合主合聚、牵连、迟滞、和合。合中有吉有凶，要看合住的是用神、忌神还是应期触发点。",
+  六冲: "六冲主冲动、冲散、分离、急变，也可冲开闭塞、冲实旬空、冲开墓库。",
+  游魂: specialGuaChangeKnowledges["游魂"],
+  归魂: specialGuaChangeKnowledges["归魂"],
+};
 
 export const aiRulePromptText = aiRuleKnowledge
   .map((rule) => {

@@ -1,8 +1,11 @@
+import { Fragment } from "react";
 import { Tag } from "antd-mobile";
 import type { SimpleInfo } from "../App";
 import type { ChartSnapshot } from "../models/Gua";
+import type { GuaSpecialType } from "../types/basicTerms";
 import { TwelveLifeStages } from "./TwelveLifeStages";
-import { specialGuaChangeKnowledges } from "../models/RuleKnowledge";
+import { guaSpecialTypeKnowledges } from "../models/RuleKnowledge";
+import { HexagramModel } from "../models/ZhouYiDict";
 import { useAppTour } from "../tour/tourProvider";
 
 export function CalendarPanel({
@@ -17,27 +20,40 @@ export function CalendarPanel({
     (yao) => yao.position === snapshot.useYaoPosition,
   );
   const lifeStageElement = selectedUseYao?.element ?? snapshot.palaceElement;
-  const handleGuaSummaryInfo = () => {
-    const { originalName, originalType, changedName, changedType } = snapshot;
-    const changeMode = `${originalType}变${changedType}`;
-    let specialChangeKnowledge = specialGuaChangeKnowledges[changeMode];
-    if (!specialChangeKnowledge) {
-      specialChangeKnowledge =
-        specialGuaChangeKnowledges[`${originalType}`] ||
-        specialGuaChangeKnowledges[`${changedType}`];
-    }
+
+  const showGuaSummary = (info: {
+    name: string;
+    type: GuaSpecialType;
+    palace: string;
+    palaceElement: string;
+  }) => {
+    const entries = HexagramModel.fromFullName(info.name).entries;
     onSimpleInfo(
       <>
         <h3>概览</h3>
         <p>
-          <Tag>{originalName}</Tag> 变 <Tag>{changedName}</Tag>
+          <Tag>{info.name}</Tag>
         </p>
-        {specialChangeKnowledge && (
+        <p>
+          {info.palace}宫 · {info.palaceElement}
+        </p>
+        {info.type && (
           <>
-            <h3>特殊变化</h3>
-            <p>{specialChangeKnowledge}</p>
+            <h3>{info.type}</h3>
+            <p>{guaSpecialTypeKnowledges[info.type]}</p>
           </>
         )}
+        <div className="info-divider" role="separator" />
+        {entries.map((entry, index) => (
+          <Fragment key={entry.name}>
+            {index > 0 && <div className="info-divider" role="separator" />}
+            <div className="hexagram-entry">
+              <strong>{entry.name}</strong>
+              <span>{entry.ancientText}</span>
+              <p>{entry.annotation}</p>
+            </div>
+          </Fragment>
+        ))}
       </>,
     );
   };
@@ -65,35 +81,51 @@ export function CalendarPanel({
 
       <TwelveLifeStages element={lifeStageElement} />
 
-      <button
-        type="button"
-        className="gua-summary"
-        onClick={handleGuaSummaryInfo}
-        ref={registerTarget("divine-summary")}
-      >
-        <div>
+      <div className="gua-summary">
+        <button
+          type="button"
+          className="gua-summary-item"
+          onClick={() =>
+            showGuaSummary({
+              name: snapshot.originalName,
+              type: snapshot.originalType,
+              palace: snapshot.palace,
+              palaceElement: snapshot.palaceElement,
+            })
+          }
+          ref={registerTarget("divine-summary")}
+        >
           <span>本卦</span>
           <strong>
             {snapshot.originalName}
             {snapshot.originalType === "" ? "" : `(${snapshot.originalType})`}
           </strong>
-
           <em>
             {snapshot.palace}宫 {snapshot.palaceElement}
           </em>
-        </div>
-        <div>
+        </button>
+        <button
+          type="button"
+          className="gua-summary-item"
+          onClick={() =>
+            showGuaSummary({
+              name: snapshot.changedName,
+              type: snapshot.changedType,
+              palace: snapshot.changedPalace,
+              palaceElement: snapshot.changedPalaceElement,
+            })
+          }
+        >
           <span>变卦</span>
           <strong>
             {snapshot.changedName}
             {snapshot.changedType === "" ? "" : `(${snapshot.changedType})`}
           </strong>
-
           <em>
             {snapshot.changedPalace}宫 {snapshot.changedPalaceElement}
           </em>
-        </div>
-      </button>
+        </button>
+      </div>
     </div>
   );
 }
