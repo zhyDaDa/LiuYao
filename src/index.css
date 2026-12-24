@@ -191,11 +191,19 @@ h2 {
 
 .eyebrow {
   display: inline-flex;
+  align-items: baseline;
   color: var(--red);
   font-size: 12px;
   font-weight: 700;
   letter-spacing: 0;
   text-transform: uppercase;
+}
+
+.build-stamp {
+  margin-left: 6px;
+  color: var(--muted);
+  font-weight: 400;
+  text-transform: none;
 }
 
 .panel,

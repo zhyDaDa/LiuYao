@@ -123,6 +123,7 @@ src/
 - 命名、`type / status / category / mode / variant / source / role / priority` 语义继续遵循全局规范。
 - 不主动运行 build / lint / typecheck / 测试，除非作者明确要求；完成后只做必要的最小校验（如回读文件确认中文未乱码）。
 - 回复保持简短：先给结论，再说明关键机制、改动点，最后给一条 Conventional Commits 风格的 commit message。
+- 版本信息：首页 `HomePage.tsx` 的"版本信息"面板记录当前版本号与已包含功能。每当发布相对较大的功能时，同步修改这里的版本号并补充对应功能条目。`build` 时会自动运行 `scripts/stamp-build.mjs` 生成 `src/buildInfo.ts`，在首页 `LiuYao` 旁显示当天日期印记（如 `v20261225`）。
 
 ## 7. 一句话总纲
 

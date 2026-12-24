@@ -2,6 +2,7 @@ import { TapButton } from "../components/TapButton";
 import { Typography } from "antd";
 import { useAppTour } from "../tour/tourProvider";
 import { Help } from "../icons/Icons";
+import { BUILD_STAMP } from "../buildInfo";
 import { Image } from "antd-mobile";
 import { trackEvent } from "../utils/analytics";
 import WeChatGroup from "../assets/WeChatGroup.png";
@@ -13,7 +14,10 @@ export function HomePage({ onCast }: { onCast: () => void }) {
   return (
     <section className="page home-page">
       <div className="page-title">
-        <span className="eyebrow">LiuYao</span>
+        <span className="eyebrow">
+          LiuYao
+          <span className="build-stamp">{BUILD_STAMP}</span>
+        </span>
         <Title level={1}>周易六爻排盘</Title>
         <Text type="secondary">
           移动端优先的起卦、排盘、归档与规则追踪原型。
@@ -24,7 +28,7 @@ export function HomePage({ onCast }: { onCast: () => void }) {
         <div>
           <Title level={2}>版本信息</Title>
           <Paragraph>
-            当前版本 0.6.1-beta，已包含:
+            当前版本 0.6.3，已包含:
             <ul>
               <li>用户引导</li>
               <li>自动/手动/模拟起卦</li>
@@ -35,6 +39,8 @@ export function HomePage({ onCast }: { onCast: () => void }) {
               <li>存档管理</li>
               <li>存档导入/导出</li>
               <li>速查表格</li>
+              <li>周易辞书</li>
+              <li>多种时间输入（农历/古书干支）</li>
               <li>规则集优化[增删全内容]</li>
               <li>接入免费AI分析参考</li>
               <li>umami分析</li>
