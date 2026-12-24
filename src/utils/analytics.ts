@@ -5,6 +5,7 @@ export const PAGE_CONFIG: Record<PageKey, { path: string; title: string }> = {
   divine: { path: "/divine", title: "排盘" },
   archive: { path: "/archive", title: "档案" },
   tables: { path: "/tables", title: "速查" },
+  settings: { path: "/settings", title: "设定" },
 };
 
 const APP_TITLE = "周易六爻排盘";
