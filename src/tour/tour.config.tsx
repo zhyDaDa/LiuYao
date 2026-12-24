@@ -57,7 +57,8 @@ export const appTourGroups = {
     {
       key: "time",
       title: "起卦时间",
-      description: "起卦的时间, 对于六爻精确到时辰足矣",
+      description:
+        "起卦的时间, 支持当前时间、公历、农历与古书干支输入; 对于六爻精确到时辰足矣",
     },
     {
       key: "",

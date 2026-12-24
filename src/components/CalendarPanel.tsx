@@ -46,11 +46,11 @@ export function CalendarPanel({
     <div className="chart-side">
       <div className="calendar-band" ref={registerTarget("divine-calendar")}>
         <div>
-          <strong>{snapshot.calendar.year}</strong>
+          <strong>{snapshot.calendar.year ?? "—"}</strong>
           <span>年</span>
         </div>
         <div>
-          <strong>{snapshot.calendar.month}</strong>
+          <strong>{snapshot.calendar.month ?? snapshot.calendar.monthBranch}</strong>
           <span>月</span>
         </div>
         <div>

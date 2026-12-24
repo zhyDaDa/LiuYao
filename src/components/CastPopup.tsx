@@ -1,7 +1,9 @@
 import { Picker, Popup, Toast } from "antd-mobile";
 import { useEffect, useState } from "react";
-import type { CastInfo, CastSubmitPayload } from "../types/cast";
+import type { CastDraft, CastInfo, CastSubmitPayload } from "../types/cast";
 import { YAO_NAMES } from "../types/basicTerms";
+import { resolveCastTimeInput } from "../models/CastTime";
+import { normalizeTags } from "../utils/tags";
 import { CastBasicInfo } from "./CastBasicInfo";
 import { CoinTossCanvas } from "./coin-toss/CoinTossCanvas";
 import { TapButton } from "./TapButton";
@@ -28,6 +30,14 @@ const COIN_LABELS: Record<string, string> = {
 
 const DISPLAY_ORDER = [5, 4, 3, 2, 1, 0];
 
+function createEmptyDraft(): CastDraft {
+  return {
+    question: "",
+    tags: [],
+    timeInput: { mode: "current" },
+  };
+}
+
 export function CastPopup({
   visible,
   onClose,
@@ -40,22 +50,14 @@ export function CastPopup({
   onManualCast: (payload: CastSubmitPayload) => void;
 }) {
   const { startTour, registerTarget } = useAppTour();
-  const [castInfo, setCastInfo] = useState<CastInfo>(() => ({
-    question: "",
-    castAt: new Date(),
-  }));
-  const [useCurrentTime, setUseCurrentTime] = useState(true);
+  const [castDraft, setCastDraft] = useState<CastDraft>(createEmptyDraft);
   const [manualValues, setManualValues] = useState<(string | null)[]>(
     () => Array.from({ length: 6 }, () => null),
   );
 
   useEffect(() => {
     if (visible) {
-      setCastInfo({
-        question: "",
-        castAt: new Date(),
-      });
-      setUseCurrentTime(true);
+      setCastDraft(createEmptyDraft());
       setManualValues(Array.from({ length: 6 }, () => null));
     }
   }, [visible]);
@@ -70,20 +72,30 @@ export function CastPopup({
     });
   }
 
-  function getCastInfo() {
-    return {
-      ...castInfo,
-      question: castInfo.question.trim() || "未命名占事",
-      castAt: useCurrentTime ? new Date() : castInfo.castAt,
-    };
+  function getCastInfo(): CastInfo | null {
+    try {
+      return {
+        question: castDraft.question.trim() || "未命名占事",
+        tags: normalizeTags(castDraft.tags),
+        timeSource: resolveCastTimeInput(castDraft.timeInput),
+      };
+    } catch (error) {
+      Toast.show({
+        content: error instanceof Error ? error.message : String(error),
+      });
+      return null;
+    }
   }
 
   function handleAutoConfirm() {
+    const info = getCastInfo();
+    if (!info) return;
+
     trackEvent("auto_cast", {
-      question_present: Boolean(castInfo.question.trim()),
-      question_length: castInfo.question.trim().length,
+      question_present: Boolean(castDraft.question.trim()),
+      question_length: castDraft.question.trim().length,
     });
-    onAutoCast(getCastInfo());
+    onAutoCast(info);
   }
 
   function handleManualConfirm() {
@@ -91,13 +103,16 @@ export function CastPopup({
       Toast.show({ content: "请先填写六次铜币结果" });
       return;
     }
+    const info = getCastInfo();
+    if (!info) return;
+
     trackEvent("start_pan", {
       method: "manual",
-      question_present: Boolean(castInfo.question.trim()),
-      question_length: castInfo.question.trim().length,
+      question_present: Boolean(castDraft.question.trim()),
+      question_length: castDraft.question.trim().length,
     });
     onManualCast({
-      ...getCastInfo(),
+      ...info,
       coinTotals: manualValues.map((value) => Number(value)),
     });
   }
@@ -145,12 +160,7 @@ export function CastPopup({
         <p>先填写占事主题与时间，再选择自动、模拟或手动起卦。</p>
       </div>
 
-      <CastBasicInfo
-        info={castInfo}
-        useCurrentTime={useCurrentTime}
-        onInfoChange={setCastInfo}
-        onUseCurrentTimeChange={setUseCurrentTime}
-      />
+      <CastBasicInfo draft={castDraft} onDraftChange={setCastDraft} />
 
       <section className={styles.section} ref={registerTarget("auto-toast")}>
         <div className={styles.sectionTitle}>自动起卦</div>

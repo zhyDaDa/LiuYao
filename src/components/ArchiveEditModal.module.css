@@ -46,6 +46,15 @@
   padding: 7px 10px;
 }
 
+.field input[readonly] {
+  color: var(--muted);
+  background: var(--bg);
+}
+
+.field :global(.ant-select) {
+  width: 100%;
+}
+
 .field textarea {
   min-height: 82px;
   padding: 9px 10px;

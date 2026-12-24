@@ -13,20 +13,41 @@ import {
   STEM_NAMES,
 } from "../types/basicTerms";
 
+export const TIME_SOURCE_MODES = ["date", "ganzhi"] as const;
+export type TimeSourceMode = (typeof TIME_SOURCE_MODES)[number];
+
+export interface DateTimeSource {
+  mode: "date";
+  date: string;
+}
+
+export interface GanZhiTimeSource {
+  mode: "ganzhi";
+  monthBranch: BranchName;
+  dayStem: StemName;
+  dayBranch: BranchName;
+}
+
+export type TimeSource = DateTimeSource | GanZhiTimeSource;
+
+export function createDateTimeSource(date = new Date()): DateTimeSource {
+  return { mode: "date", date: date.toISOString() };
+}
+
 export interface CalendarInfo {
   createdAt: string;
-  year: GanZhiName;
-  month: GanZhiName;
+  year: GanZhiName | null;
+  month: GanZhiName | null;
   day: GanZhiName;
-  hour: GanZhiName;
-  yearBranch: BranchName;
+  hour: GanZhiName | null;
+  yearBranch: BranchName | null;
   monthBranch: BranchName;
   dayBranch: BranchName;
-  hourBranch: BranchName;
-  yearVoidBranches: VoidBranches;
-  monthVoidBranches: VoidBranches;
+  hourBranch: BranchName | null;
+  yearVoidBranches: VoidBranches | null;
+  monthVoidBranches: VoidBranches | null;
   dayVoidBranches: VoidBranches;
-  hourVoidBranches: VoidBranches;
+  hourVoidBranches: VoidBranches | null;
   voidBranches: VoidBranches;
   dayLifeStages: LifeStageMatches;
 }
@@ -41,68 +62,118 @@ const COMMON_YEAR_MONTH_DAYS = [
   31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31,
 ] as const;
 
-export class LiuYaoTime {
-  public readonly date: Date;
-
-  constructor(date = new Date()) {
-    this.date = date;
+export function getCalendarInfo(
+  timeSource: TimeSource,
+  createdAt = new Date(),
+): CalendarInfo {
+  if (timeSource.mode === "date") {
+    return getCalendarInfoFromDate(new Date(timeSource.date));
   }
+  return getCalendarInfoFromGanZhi(timeSource, createdAt);
+}
 
-  toCalendarInfo(): CalendarInfo {
-    // ==================== 基础日期信息 ====================
-    const year = this.date.getFullYear();
-    const month = this.date.getMonth() + 1;
+function getCalendarInfoFromDate(date: Date): CalendarInfo {
+  // ==================== 基础日期信息 ====================
+  const year = date.getFullYear();
+  const month = date.getMonth() + 1;
 
-    // ==================== 年柱计算 ====================
-    const yearGanZhiIndexValue = mod(year - 4, 60);
-    const yearGanZhi = JIA_ZI[yearGanZhiIndexValue];
-    const yearBranch = getGanZhiBranch(yearGanZhi);
-    const yearStem = getGanZhiStem(yearGanZhi);
+  // ==================== 年柱计算 ====================
+  const yearGanZhiIndexValue = mod(year - 4, 60);
+  const yearGanZhi = JIA_ZI[yearGanZhiIndexValue];
+  const yearBranch = getGanZhiBranch(yearGanZhi);
+  const yearStem = getGanZhiStem(yearGanZhi);
 
-    // ==================== 月柱计算 ====================
-    const monthBranchIndex = mod(month, 12);
-    const monthBranch = BRANCH_NAMES[monthBranchIndex];
-    const monthStemStartByYearStem = [2, 4, 6, 8, 0, 2, 4, 6, 8, 0];
-    const monthStemIndex =
-      (monthStemStartByYearStem[STEM_NAMES.indexOf(yearStem)] +
-        monthBranchIndex -
-        2) %
-      10;
-    const monthGanZhi =
-      `${STEM_NAMES[mod(monthStemIndex, 10)]}${BRANCH_NAMES[monthBranchIndex]}` as GanZhiName;
+  // ==================== 月柱计算 ====================
+  const monthBranchIndex = mod(month, 12);
+  const monthBranch = BRANCH_NAMES[monthBranchIndex];
+  const monthStemStartByYearStem = [2, 4, 6, 8, 0, 2, 4, 6, 8, 0];
+  const monthStemIndex =
+    (monthStemStartByYearStem[STEM_NAMES.indexOf(yearStem)] +
+      monthBranchIndex -
+      2) %
+    10;
+  const monthGanZhi =
+    `${STEM_NAMES[mod(monthStemIndex, 10)]}${BRANCH_NAMES[monthBranchIndex]}` as GanZhiName;
 
-    // ==================== 日柱计算 ====================
-    const dayGanZhiIndex = getDayGanZhiIndex(this.date);
-    const dayGanZhi = JIA_ZI[dayGanZhiIndex];
-    const dayBranch = getGanZhiBranch(dayGanZhi);
-    const dayStemIndex = dayGanZhiIndex % 10;
+  // ==================== 日柱计算 ====================
+  const dayGanZhiIndex = getDayGanZhiIndex(date);
+  const dayGanZhi = JIA_ZI[dayGanZhiIndex];
+  const dayBranch = getGanZhiBranch(dayGanZhi);
+  const dayStemIndex = dayGanZhiIndex % 10;
 
-    // ==================== 时柱计算 ====================
-    const hourBranchIndex = Math.floor(((this.date.getHours() + 1) % 24) / 2);
-    const hourBranch = BRANCH_NAMES[hourBranchIndex];
-    const hourStemStart = [0, 2, 4, 6, 8][dayStemIndex % 5];
-    const hourStemIndex = (hourStemStart + hourBranchIndex) % 10;
-    const hourGanZhi =
-      `${STEM_NAMES[hourStemIndex]}${BRANCH_NAMES[hourBranchIndex]}` as GanZhiName;
+  // ==================== 时柱计算 ====================
+  const hourBranchIndex = Math.floor(((date.getHours() + 1) % 24) / 2);
+  const hourBranch = BRANCH_NAMES[hourBranchIndex];
+  const hourStemStart = [0, 2, 4, 6, 8][dayStemIndex % 5];
+  const hourStemIndex = (hourStemStart + hourBranchIndex) % 10;
+  const hourGanZhi =
+    `${STEM_NAMES[hourStemIndex]}${BRANCH_NAMES[hourBranchIndex]}` as GanZhiName;
 
-    return {
-      createdAt: this.date.toISOString(),
-      year: yearGanZhi,
-      month: monthGanZhi,
-      day: dayGanZhi,
-      hour: hourGanZhi,
-      yearBranch: yearBranch,
-      monthBranch: monthBranch,
-      dayBranch: dayBranch,
-      hourBranch: hourBranch,
-      yearVoidBranches: getVoidBranches(yearGanZhiIndexValue),
-      monthVoidBranches: getVoidBranches(JIA_ZI.indexOf(monthGanZhi)),
-      dayVoidBranches: getVoidBranches(dayGanZhiIndex),
-      hourVoidBranches: getVoidBranches(JIA_ZI.indexOf(hourGanZhi)),
-      voidBranches: getVoidBranches(dayGanZhiIndex),
-      dayLifeStages: getLifeStageMatches(dayBranch),
-    };
+  return {
+    createdAt: date.toISOString(),
+    year: yearGanZhi,
+    month: monthGanZhi,
+    day: dayGanZhi,
+    hour: hourGanZhi,
+    yearBranch: yearBranch,
+    monthBranch: monthBranch,
+    dayBranch: dayBranch,
+    hourBranch: hourBranch,
+    yearVoidBranches: getVoidBranches(yearGanZhiIndexValue),
+    monthVoidBranches: getVoidBranches(JIA_ZI.indexOf(monthGanZhi)),
+    dayVoidBranches: getVoidBranches(dayGanZhiIndex),
+    hourVoidBranches: getVoidBranches(JIA_ZI.indexOf(hourGanZhi)),
+    voidBranches: getVoidBranches(dayGanZhiIndex),
+    dayLifeStages: getLifeStageMatches(dayBranch),
+  };
+}
+
+function getCalendarInfoFromGanZhi(
+  input: GanZhiTimeSource,
+  createdAt: Date,
+): CalendarInfo {
+  const dayGanZhi = `${input.dayStem}${input.dayBranch}` as GanZhiName;
+  const dayGanZhiIndex = JIA_ZI.indexOf(dayGanZhi);
+  if (dayGanZhiIndex < 0) {
+    throw new Error(`「${dayGanZhi}」不在六十甲子中，请检查日干与日支的阴阳搭配`);
   }
+  const dayVoidBranches = getVoidBranches(dayGanZhiIndex);
+
+  return {
+    createdAt: createdAt.toISOString(),
+    year: null,
+    month: null,
+    day: dayGanZhi,
+    hour: null,
+    yearBranch: null,
+    monthBranch: input.monthBranch,
+    dayBranch: input.dayBranch,
+    hourBranch: null,
+    yearVoidBranches: null,
+    monthVoidBranches: null,
+    dayVoidBranches,
+    hourVoidBranches: null,
+    voidBranches: dayVoidBranches,
+    dayLifeStages: getLifeStageMatches(input.dayBranch),
+  };
+}
+
+export function getHourBranch(date: Date): BranchName {
+  return BRANCH_NAMES[Math.floor(((date.getHours() + 1) % 24) / 2)];
+}
+
+export function getDayBranchesForStem(stem: StemName): BranchName[] {
+  return JIA_ZI.filter((ganZhi) => ganZhi[0] === stem).map(
+    (ganZhi) => getGanZhiBranch(ganZhi),
+  );
+}
+
+export function getGanZhiVoidBranches(ganZhi: GanZhiName): VoidBranches {
+  const index = JIA_ZI.indexOf(ganZhi);
+  if (index < 0) {
+    throw new Error(`「${ganZhi}」不在六十甲子中，请检查日干与日支的阴阳搭配`);
+  }
+  return getVoidBranches(index);
 }
 
 function mod(value: number, base: number) {

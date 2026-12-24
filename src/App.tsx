@@ -66,7 +66,11 @@ function App() {
   }
 
   function castRandom(info: CastInfo) {
-    const next = LiuYaoChart.random(info.question, info.castAt);
+    const next = LiuYaoChart.random(
+      info.question,
+      info.timeSource,
+      info.tags,
+    );
     setChart(next);
     setUseYaoPosition(null);
     setActiveKey("divine");
@@ -79,7 +83,14 @@ function App() {
       (total, position) =>
         new Yao(position, total % 2 === 1, total === 6 || total === 9),
     );
-    const next = new LiuYaoChart(yaos, payload.question, payload.castAt);
+    const next = new LiuYaoChart(
+      yaos,
+      payload.question,
+      payload.timeSource,
+      undefined,
+      "",
+      payload.tags,
+    );
     setChart(next);
     setUseYaoPosition(null);
     setActiveKey("divine");
@@ -105,6 +116,22 @@ function App() {
     Toast.show({ content: "已保存到档案库" });
   }
 
+  function replaceCurrentChart(nextChart: LiuYaoChart, toastContent: string) {
+    const nextSnapshot = nextChart.toSnapshot(
+      useYaoPosition,
+      yaoPositionCategory,
+      scoreConfig,
+    );
+    const nextArchive = archive.map((item) =>
+      item.id === nextSnapshot.id ? nextSnapshot : item,
+    );
+
+    setChart(nextChart);
+    setArchive(nextArchive);
+    writeArchive(nextArchive);
+    Toast.show({ content: toastContent });
+  }
+
   function renameCurrent(nextQuestion: string) {
     const question = clampQuestionLength(nextQuestion.trim());
 
@@ -115,54 +142,22 @@ function App() {
       return;
     }
 
-    const nextChart = new LiuYaoChart(
-      chart.yaos,
-      question,
-      chart.createdAt,
-      chart.id,
-      chart.remark,
-    );
-    const nextSnapshot = nextChart.toSnapshot(
-      useYaoPosition,
-      yaoPositionCategory,
-      scoreConfig,
-    );
-    const nextArchive = archive.map((item) =>
-      item.id === nextSnapshot.id ? nextSnapshot : item,
-    );
-
-    setChart(nextChart);
-    setArchive(nextArchive);
-    writeArchive(nextArchive);
-    Toast.show({ content: "排盘名称已更新" });
+    replaceCurrentChart(chart.updateMeta({ question }), "排盘名称已更新");
   }
 
   function editCurrentRemark(nextRemark: string) {
-    const remark = nextRemark.trim();
-
     if (!chart) return;
 
-    const nextChart = new LiuYaoChart(
-      chart.yaos,
-      chart.question,
-      chart.createdAt,
-      chart.id,
-      remark,
+    replaceCurrentChart(
+      chart.updateMeta({ remark: nextRemark.trim() }),
+      "备注已更新",
     );
+  }
 
-    const nextSnapshot = nextChart.toSnapshot(
-      useYaoPosition,
-      yaoPositionCategory,
-      scoreConfig,
-    );
-    const nextArchive = archive.map((item) =>
-      item.id === nextSnapshot.id ? nextSnapshot : item,
-    );
+  function updateCurrentTags(nextTags: string[]) {
+    if (!chart) return;
 
-    setChart(nextChart);
-    setArchive(nextArchive);
-    writeArchive(nextArchive);
-    Toast.show({ content: "备注已更新" });
+    replaceCurrentChart(chart.updateMeta({ tags: nextTags }), "标签已更新");
   }
 
   function loadArchive(item: ChartSnapshot) {
@@ -237,6 +232,7 @@ function App() {
               onSave={saveCurrent}
               onRename={renameCurrent}
               onEditRemark={editCurrentRemark}
+              onTagsChange={updateCurrentTags}
               onInspect={setSelectedYao}
               onSimpleInfo={setSimpleInfo}
               onUseYao={setUseYaoPosition}

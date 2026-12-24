@@ -10,6 +10,7 @@ import {
 import type { ChartSnapshot } from "../models/Gua";
 import type { ScoreConfig } from "../models/ScoreConfig";
 import { MAX_QUESTION_LENGTH } from "../models/Gua";
+import { TagSelect } from "./TagSelect";
 import styles from "./ArchiveEditModal.module.css";
 import { YAO_NAMES } from "../types/basicTerms";
 
@@ -83,16 +84,26 @@ export function ArchiveEditModal({
               />
             </label>
 
-            <label className={styles.field}>
-              <span>起卦时间</span>
-              <input
-                type="datetime-local"
-                value={draft.createdAt}
-                onChange={(event) =>
-                  updateDraft("createdAt", event.target.value)
-                }
-              />
-            </label>
+            {draft.timeSource.mode === "date" ? (
+              <label className={styles.field}>
+                <span>起卦时间</span>
+                <input
+                  type="datetime-local"
+                  value={draft.createdAt}
+                  onChange={(event) =>
+                    updateDraft("createdAt", event.target.value)
+                  }
+                />
+              </label>
+            ) : (
+              <label className={styles.field}>
+                <span>古书干支时间</span>
+                <input
+                  value={`${draft.timeSource.monthBranch}月 · ${draft.timeSource.dayStem}${draft.timeSource.dayBranch}日（年份与时辰未记录）`}
+                  readOnly
+                />
+              </label>
+            )}
 
             <div className={styles.yaoList}>
               {draft.yaos.map((value, position) => (
@@ -112,6 +123,14 @@ export function ArchiveEditModal({
                   </select>
                 </label>
               ))}
+            </div>
+
+            <div className={styles.field}>
+              <span>标签</span>
+              <TagSelect
+                value={draft.tags}
+                onChange={(tags) => updateDraft("tags", tags)}
+              />
             </div>
 
             <label className={styles.field}>

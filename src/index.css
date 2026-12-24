@@ -149,6 +149,11 @@ h2 {
   overflow: hidden;
 }
 
+.chart-title-wrapper .chart-tags-select {
+  width: 100%;
+  margin-top: 6px;
+}
+
 .chart-title-actions {
   flex-shrink: 0;
 }
@@ -923,6 +928,10 @@ h2 {
   margin-top: 4px;
   color: var(--muted);
   font-size: 13px;
+}
+
+.archive-item .archive-tags {
+  color: var(--red);
 }
 
 .lookup-card {

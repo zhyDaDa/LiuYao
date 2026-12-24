@@ -15,35 +15,43 @@ import type { ScoreConfig } from "../models/ScoreConfig";
 import { Flex, Button as AntdButton, Typography, Space } from "antd";
 
 const handleExport = (archive: ChartSnapshot) => {
-  const code = LiuYaoChart.fromSnapshot(archive).exportToCode();
-  Modal.show({
-    title: "导出存档",
-    content: (
-      <div
-        style={{
-          position: "relative",
-          width: "100%",
-        }}
-      >
-        <h3>存档代码</h3>
-        <Typography.Paragraph
-          ellipsis={{
-            rows: 1,
-            expandable: true,
-            symbol: "",
+  try {
+    const code = LiuYaoChart.fromSnapshot(archive).exportToCode();
+    Modal.show({
+      title: "导出存档",
+      content: (
+        <div
+          style={{
+            position: "relative",
+            width: "100%",
           }}
-          copyable={{}}
         >
-          {code}
-        </Typography.Paragraph>
-        <h3>图片分享</h3>
-        <Typography.Text type="secondary">功能开发中!</Typography.Text>
-      </div>
-    ),
-    closeOnMaskClick: true,
-    closeOnAction: true,
-    actions: [{ key: "ok", text: "OK!" }],
-  });
+          <h3>存档代码</h3>
+          <Typography.Paragraph
+            ellipsis={{
+              rows: 1,
+              expandable: true,
+              symbol: "",
+            }}
+            copyable={{}}
+          >
+            {code}
+          </Typography.Paragraph>
+          <h3>图片分享</h3>
+          <Typography.Text type="secondary">功能开发中!</Typography.Text>
+        </div>
+      ),
+      closeOnMaskClick: true,
+      closeOnAction: true,
+      actions: [{ key: "ok", text: "OK!" }],
+    });
+  } catch (error) {
+    Dialog.alert({
+      title: "导出失败",
+      content: error instanceof Error ? error.message : String(error),
+      confirmText: "好的",
+    });
+  }
 };
 
 export function ArchivePage({
@@ -166,6 +174,11 @@ export function ArchivePage({
               <span>
                 {item.originalName} → {item.changedName}
               </span>
+              {item.tags.length > 0 ? (
+                <span className="archive-tags">
+                  {item.tags.map((tag) => `#${tag}`).join(" ")}
+                </span>
+              ) : null}
             </button>
             <Space.Compact>
               <AntdButton size="medium" onClick={() => onLoad(item)}>

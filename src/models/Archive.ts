@@ -1,6 +1,14 @@
 import type { ChartSnapshot } from "./Gua";
-import { LiuYaoChart, Yao, MAX_QUESTION_LENGTH } from "./Gua";
+import {
+  LiuYaoChart,
+  Yao,
+  MAX_QUESTION_LENGTH,
+  buildChartTitle,
+} from "./Gua";
 import type { ScoreConfig } from "./ScoreConfig";
+import type { TimeSource } from "./Calendar";
+import { createDateTimeSource } from "./Calendar";
+import { normalizeTags } from "../utils/tags";
 
 const ARCHIVE_KEY = "liuyao.archive.v1";
 
@@ -9,9 +17,16 @@ export type ArchiveYaoValue = "oldYang" | "youngYang" | "youngYin" | "oldYin";
 export interface ArchiveEditDraft {
   question: string;
   createdAt: string;
+  timeSource: TimeSource;
   yaos: ArchiveYaoValue[];
   remark: string;
+  tags: string[];
 }
+
+type StoredChartSnapshot = Omit<ChartSnapshot, "timeSource" | "tags"> & {
+  timeSource?: TimeSource;
+  tags?: string[];
+};
 
 export const ARCHIVE_YAO_OPTIONS: {
   label: string;
@@ -27,21 +42,24 @@ export const ARCHIVE_YAO_OPTIONS: {
 export function readArchive(): ChartSnapshot[] {
   try {
     const raw = localStorage.getItem(ARCHIVE_KEY);
-    const items = raw ? (JSON.parse(raw) as ChartSnapshot[]) : [];
-    return items.map(normalizeArchiveQuestion);
+    const items = raw ? (JSON.parse(raw) as StoredChartSnapshot[]) : [];
+    return items.map(normalizeArchiveItem);
   } catch {
     return [];
   }
 }
 
-function normalizeArchiveQuestion(item: ChartSnapshot): ChartSnapshot {
-  if (item.question.length <= MAX_QUESTION_LENGTH) return item;
-
+function normalizeArchiveItem(item: StoredChartSnapshot): ChartSnapshot {
+  const timeSource: TimeSource =
+    item.timeSource ??
+    createDateTimeSource(new Date(item.calendar.createdAt));
   const question = item.question.slice(0, MAX_QUESTION_LENGTH);
   return {
     ...item,
     question,
-    title: `${question} · ${new Date(item.calendar.createdAt).toLocaleDateString("zh-CN")}`,
+    tags: normalizeTags(item.tags ?? []),
+    timeSource,
+    title: buildChartTitle(question, timeSource),
   };
 }
 
@@ -55,10 +73,12 @@ export function snapshotToArchiveDraft(
   return {
     question: snapshot.question,
     createdAt: formatDateTimeInput(new Date(snapshot.calendar.createdAt)),
+    timeSource: snapshot.timeSource,
     yaos: snapshot.yaos.map((yao) =>
       yaoToArchiveYaoValue(yao.isYang, yao.isMoving),
     ),
     remark: snapshot.remark ?? "",
+    tags: [...snapshot.tags],
   };
 }
 
@@ -67,12 +87,21 @@ export function applyArchiveDraft(
   draft: ArchiveEditDraft,
   scoreConfig: ScoreConfig,
 ): ChartSnapshot {
+  const fallbackDate = new Date(snapshot.calendar.createdAt);
+  const timeSource: TimeSource =
+    draft.timeSource.mode === "date"
+      ? createDateTimeSource(
+          parseDateTimeInput(draft.createdAt, fallbackDate),
+        )
+      : draft.timeSource;
+
   const chart = new LiuYaoChart(
     draft.yaos.map((value, position) => archiveYaoValueToYao(value, position)),
     draft.question.trim() || "未命名占事",
-    parseDateTimeInput(draft.createdAt, new Date(snapshot.calendar.createdAt)),
+    timeSource,
     snapshot.id,
     draft.remark.trim(),
+    normalizeTags(draft.tags),
   );
 
   return {

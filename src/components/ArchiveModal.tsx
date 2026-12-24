@@ -21,14 +21,29 @@ export function ArchiveModal({
         item ? (
           <div className="archive-preview">
             <p>
-              {item.calendar.year}年（{(item.calendar.yearVoidBranches ?? item.calendar.voidBranches).join("")}）{" "}
-              {item.calendar.month}月（{(item.calendar.monthVoidBranches ?? item.calendar.voidBranches).join("")}）{" "}
-              {item.calendar.day}日（{(item.calendar.dayVoidBranches ?? item.calendar.voidBranches).join("")}）
+              {item.calendar.year
+                ? `${item.calendar.year}年${
+                    item.calendar.yearVoidBranches
+                      ? `（${item.calendar.yearVoidBranches.join("")}）`
+                      : ""
+                  } `
+                : "年份未记录 "}
+              {item.calendar.month
+                ? `${item.calendar.month}月${
+                    item.calendar.monthVoidBranches
+                      ? `（${item.calendar.monthVoidBranches.join("")}）`
+                      : ""
+                  } `
+                : `${item.calendar.monthBranch}月 `}
+              {item.calendar.day}日（{item.calendar.dayVoidBranches.join("")}）
             </p>
             <p>
               {item.originalName}（{item.palace}宫）变 {item.changedName}
             </p>
             <p>旬空：{item.calendar.voidBranches.join("、")}</p>
+            {item.tags.length > 0 ? (
+              <p>标签：{item.tags.map((tag) => `#${tag}`).join(" ")}</p>
+            ) : null}
             {item.remark ? <p>备注：{item.remark}</p> : null}
           </div>
         ) : null

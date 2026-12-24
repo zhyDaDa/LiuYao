@@ -1,5 +1,5 @@
-import type { CalendarInfo } from "./Calendar";
-import { LiuYaoTime } from "./Calendar";
+import type { CalendarInfo, TimeSource } from "./Calendar";
+import { createDateTimeSource, getCalendarInfo } from "./Calendar";
 import type { RuleActor, LayeredTrace, RuleTrace, RuleYaoContext } from "./Rules";
 import { evaluateRulePipeline, isTraceTargetingYao } from "./Rules";
 import type { ScoreConfig } from "./ScoreConfig";
@@ -8,7 +8,6 @@ import type { YaoPositionCategory } from "./YaoPositionImages";
 import type {
   BranchName,
   ElementName,
-  GanZhiName,
   GuaSpecialType,
   RelativeName,
   SixSpiritName,
@@ -32,6 +31,7 @@ import {
 import { branch2Element } from "../utils/branch2Element";
 import { compareYaoForSKCH } from "../utils/SKCH";
 import { createId } from "../utils/createId";
+import { normalizeTags } from "../utils/tags";
 
 const CODE_KEY = "liuyao@zhyDaDa";
 
@@ -292,6 +292,8 @@ export interface ChartSnapshot {
   title: string;
   question: string;
   remark?: string;
+  tags: string[];
+  timeSource: TimeSource;
   useYaoPosition?: number | null;
   yaoPositionCategory?: YaoPositionCategory;
   calendar: CalendarInfo;
@@ -431,30 +433,51 @@ export function clampQuestionLength(question: string): string {
   return question.slice(0, MAX_QUESTION_LENGTH);
 }
 
+export function buildChartTitle(
+  question: string,
+  timeSource: TimeSource,
+): string {
+  const timeLabel =
+    timeSource.mode === "date"
+      ? new Date(timeSource.date).toLocaleDateString("zh-CN")
+      : `${timeSource.monthBranch}月${timeSource.dayStem}${timeSource.dayBranch}日`;
+  return `${question} · ${timeLabel}`;
+}
+
 export class LiuYaoChart {
   public readonly id: string;
   public readonly title: string;
   public readonly question: string;
   public readonly remark: string;
+  public readonly tags: string[];
   public readonly createdAt: Date;
+  public readonly timeSource: TimeSource;
   public readonly yaos: Yao[];
 
   constructor(
     yaos: Yao[],
     question = "未命名占事",
-    createdAt = new Date(),
+    timeSource: TimeSource = createDateTimeSource(),
     id: string = createId("chart"),
     remark = "",
+    tags: string[] = [],
   ) {
     this.yaos = yaos;
     this.question = clampQuestionLength(question.trim());
     this.remark = remark;
-    this.createdAt = createdAt;
+    this.tags = normalizeTags(tags);
+    this.timeSource = timeSource;
+    this.createdAt =
+      timeSource.mode === "date" ? new Date(timeSource.date) : new Date();
     this.id = id;
-    this.title = `${this.question} · ${createdAt.toLocaleDateString("zh-CN")}`;
+    this.title = buildChartTitle(this.question, timeSource);
   }
 
-  static random(question = "随机起卦", createdAt = new Date()): LiuYaoChart {
+  static random(
+    question = "随机起卦",
+    timeSource: TimeSource = createDateTimeSource(),
+    tags: string[] = [],
+  ): LiuYaoChart {
     const yaos = Array.from({ length: 6 }, (_, position) => {
       const coinTotal = 6 + Math.floor(Math.random() * 4);
       return new Yao(
@@ -463,7 +486,7 @@ export class LiuYaoChart {
         coinTotal === 6 || coinTotal === 9,
       );
     });
-    return new LiuYaoChart(yaos, question, createdAt);
+    return new LiuYaoChart(yaos, question, timeSource, undefined, "", tags);
   }
 
   static sample(): LiuYaoChart {
@@ -486,9 +509,25 @@ export class LiuYaoChart {
         (yao) => new Yao(yao.position, yao.isYang, yao.isMoving),
       ),
       snapshot.question,
-      new Date(snapshot.calendar.createdAt),
+      snapshot.timeSource,
       snapshot.id,
       snapshot.remark ?? "",
+      snapshot.tags,
+    );
+  }
+
+  updateMeta(patch: {
+    question?: string;
+    remark?: string;
+    tags?: string[];
+  }): LiuYaoChart {
+    return new LiuYaoChart(
+      this.yaos,
+      patch.question ?? this.question,
+      this.timeSource,
+      this.id,
+      patch.remark ?? this.remark,
+      patch.tags ?? this.tags,
     );
   }
 
@@ -517,8 +556,8 @@ export class LiuYaoChart {
     );
     const calendar = this.getCalendar();
     const spirits = this.getSixSpirits(calendar.day[0]);
-    const monthBranch = getGanZhiBranch(calendar.month);
-    const dayBranch = getGanZhiBranch(calendar.day);
+    const monthBranch = calendar.monthBranch;
+    const dayBranch = calendar.dayBranch;
     const ruleYaos: RuleYaoContext[] = this.yaos.map((yao) => {
       const branch = branches[yao.position];
       const changedBranch = changedBranches[yao.position];
@@ -636,6 +675,8 @@ export class LiuYaoChart {
       title: this.title,
       question: this.question,
       remark: this.remark,
+      tags: [...this.tags],
+      timeSource: this.timeSource,
       useYaoPosition,
       yaoPositionCategory,
       calendar,
@@ -652,7 +693,7 @@ export class LiuYaoChart {
   }
 
   private getCalendar(): CalendarInfo {
-    return new LiuYaoTime(this.createdAt).toCalendarInfo();
+    return getCalendarInfo(this.timeSource, this.createdAt);
   }
 
   private getTrigrams(yaos: Yao[]): TrigramPair {
@@ -727,6 +768,9 @@ export class LiuYaoChart {
   }
 
   exportToCode(): string {
+    if (this.timeSource.mode !== "date") {
+      throw new Error("古书干支排盘暂不支持导出存档代码");
+    }
     return encode({
       question: this.question,
       remark: this.remark,
@@ -746,7 +790,7 @@ export class LiuYaoChart {
         (yao, position) => new Yao(position, yao.isYang, yao.isMoving),
       ),
       data.question,
-      new Date(data.createdAt),
+      createDateTimeSource(new Date(data.createdAt)),
       createId("chart"),
       data.remark,
     );
@@ -757,6 +801,13 @@ export class LiuYaoChart {
   }
 
   }
+
+function formatCalendarPillars(calendar: CalendarInfo): string {
+  if (calendar.year && calendar.month && calendar.hour) {
+    return `${calendar.year}年${calendar.month}月${calendar.day}日${calendar.hour}时`;
+  }
+  return `${calendar.monthBranch}月${calendar.day}日（古书记录，未记年柱与时辰）`;
+}
 
 export function getPromptContext(snapshot: ChartSnapshot): string {
     const worldYao = snapshot.yaos.find((yao) => yao.role === "世");
@@ -771,7 +822,7 @@ export function getPromptContext(snapshot: ChartSnapshot): string {
 
     const headerParts: string[] = [
       `占事：${snapshot.question}`,
-      `占时：${snapshot.calendar.year}年${snapshot.calendar.month}月${snapshot.calendar.day}日${snapshot.calendar.hour}时`,
+      `占时：${formatCalendarPillars(snapshot.calendar)}`,
       `日旬空：${snapshot.calendar.voidBranches.join("、")}`,
       `本卦${snapshot.originalName}（${snapshot.palace}宫${snapshot.palaceElement}${originalTypeText}）`,
     ];
@@ -935,10 +986,6 @@ function getGuaName(trigrams: {
 
 function toBit(yao: Yao) {
   return yao.isYang ? "1" : "0";
-}
-
-function getGanZhiBranch(ganZhi: GanZhiName): BranchName {
-  return ganZhi[1] as BranchName;
 }
 
 function formatYaoForPrompt(

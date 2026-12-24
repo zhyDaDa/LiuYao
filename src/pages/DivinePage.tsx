@@ -8,6 +8,7 @@ import type { ChartSnapshot, YaoSnapshot } from "../models/Gua";
 import type { YaoPositionCategory } from "../models/YaoPositionImages";
 import { YAO_POSITION_CATEGORY_OPTIONS } from "../models/YaoPositionImages";
 import { NotePad } from "../components/NotePad";
+import { TagSelect } from "../components/TagSelect";
 import { AiAnalysisSection } from "../components/AiAnalysisSection";
 import type { AiConfig } from "../models/AiConfig";
 import type { SimpleInfo } from "../App";
@@ -33,6 +34,7 @@ export function DivinePage({
   onSave,
   onRename,
   onEditRemark,
+  onTagsChange,
   onInspect,
   onSimpleInfo,
   onUseYao,
@@ -46,6 +48,7 @@ export function DivinePage({
   onSave: () => void;
   onRename: (name: string) => void;
   onEditRemark: (remark: string) => void;
+  onTagsChange: (tags: string[]) => void;
   onInspect: (yao: YaoSnapshot) => void;
   onSimpleInfo: (info: SimpleInfo) => void;
   onUseYao: (position: number | null) => void;
@@ -116,6 +119,12 @@ export function DivinePage({
             >
               {snapshot.question}
             </Paragraph>
+            <TagSelect
+              value={snapshot.tags}
+              onChange={onTagsChange}
+              placeholder="添加标签（回车确认）"
+              className="chart-tags-select"
+            />
           </div>
           <div ref={registerTarget("divine-title-actions")}>
             <Space className="chart-title-actions">

@@ -138,6 +138,42 @@
   white-space: nowrap;
 }
 
+.timeLabel {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.timeGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.timeGrid .timeButton {
+  grid-template-columns: auto minmax(0, 1fr);
+}
+
+.timePreview {
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 600;
+  background: var(--surface);
+  text-align: center;
+}
+
+.timeHint {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.fieldRow :global(.ant-select) {
+  width: 100%;
+}
+
 .manualList {
   display: grid;
   gap: 10px;
